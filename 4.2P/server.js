@@ -31,6 +31,29 @@ app.get('/api/books', async (req, res) => {
     res.json({ statusCode: 200, data: books, message: "Success" });
 });
 
+// POST book to MongoDB
+app.post('/api/books', async (req, res) => {
+    try {
+        const { title, author, isbn, description } = req.body;
+        const cleanIsbn = isbn ? isbn.trim() : '';
+        const image = cleanIsbn
+            ? `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg`
+            : 'https://placehold.co/400x300/26a69a/white?text=No+Cover';
+
+        const newBook = new Book({
+            title,
+            author,
+            isbn: cleanIsbn,
+            image,
+            description
+        });
+        await newBook.save();
+        res.status(201).json({ statusCode: 201, data: newBook, message: 'Book added successfully' });
+    } catch (err) {
+        res.status(400).json({ statusCode: 400, message: err.message });
+    }
+});
+
 app.listen(port, () => {
   console.log("App listening to: " + port);
 })
