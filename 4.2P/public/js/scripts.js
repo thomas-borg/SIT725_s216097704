@@ -21,27 +21,32 @@ const addCard = (book) => {
     cardSection.insertAdjacentHTML('beforeend', cardHTML);
 };
 
-// 2. Capture modal inputs, build Open Library URL from ISBN, and add card
+// 2. Capture modal inputs and POST to server
 const submitForm = () => {
-    const isbn = document.getElementById('isbn').value.trim();
-
-    const baseUrl = 'https://' + 'covers.openlibrary.org' + '/b/isbn/';
-    const fallbackUrl = 'https://' + 'placehold.co' + '/400x300/26a69a/white?text=No+Cover';
-
-    let formData = {};
-    formData.title = document.getElementById('title').value;
-    formData.author = document.getElementById('author').value;
-    formData.isbn = isbn;
-    formData.image = isbn ? baseUrl + isbn + '-L.jpg' : fallbackUrl;
-    formData.description = document.getElementById('description').value;
-
-    console.log("Form Data Submitted: ", formData);
+    const formData = {
+        title: document.getElementById('title').value.trim(),
+        author: document.getElementById('author').value.trim(),
+        isbn: document.getElementById('isbn').value.trim(),
+        description: document.getElementById('description').value.trim()
+    };
 
     if (formData.title) {
-        addCard(formData);
-        document.getElementById('book-form').reset();
+        fetch('/api/books', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.statusCode === 201) {
+                addCard(result.data);
+                document.getElementById('book-form').reset();
+            }
+        })
+        .catch(error => console.error('Error saving book:', error));
     }
 };
+
 
 // Fetch books from the Express GET endpoint and render them
 const getBooks = () => {
