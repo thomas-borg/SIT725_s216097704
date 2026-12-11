@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Books Catalogue</title>
+</head>
+<body>
+  <h1>Books Catalogue developed by s216097704</h1>
+  <ul id="booksList"></ul>
+
+  <script>
+    const list = document.getElementById('booksList');
+
+    // Render each book's title and author as a list item
+    function render(books) {
+      list.innerHTML = '';
+      if (!Array.isArray(books) || books.length === 0) {
+        list.textContent = 'No books found';
+        return;
+      }
+      for (const book of books) {
+        const li = document.createElement('li');
+        li.textContent = `${book.title} by ${book.author}`;
+        list.appendChild(li);
+      }
+    }
+
+    // Fetch all books from the API
+    async function loadBooks() {
+      list.textContent = 'Loading...';
+      try {
+        const res = await fetch('/api/books');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = await res.json();
+        render(body.data);
+      } catch (err) {
+        console.error('Error fetching books:', err);
+        list.textContent = 'Error fetching books.';
+      }
+    }
+
+    // Load books when the page opens
+    loadBooks();
+  </script>
+</body>
+</html>
