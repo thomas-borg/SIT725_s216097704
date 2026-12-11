@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 
-// Import the controller
-const booksController = require('../controllers/books.controller');
+// Import all controllers via index.js
+const Controllers = require('../controllers');
 
 // GET /api/books
-router.get('/', booksController.getAllBooks);
+router.get('/', Controllers.booksController.getAllBooks);
 
 module.exports = router;
