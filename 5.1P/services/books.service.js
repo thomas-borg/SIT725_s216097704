@@ -47,6 +47,12 @@ const getAllBooks = () => {
   return books;
 };
 
+// Return the book with the matching id
+const getBookById = (id) => {
+  return books.find((book) => book.id === id);
+};
+
 module.exports = {
-  getAllBooks
+  getAllBooks,
+  getBookById,
 };
