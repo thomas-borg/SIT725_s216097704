@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Books Catalogue</title>
-    <style>
+  <style>
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       max-width: 640px;
@@ -36,16 +36,33 @@
     #booksList li:hover {
       border-color: #1f4e79;
     }
+
+    button {
+      background: #1f4e79;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #163a5c;
+    }
   </style>
 </head>
 <body>
   <h1>Books Catalogue developed by s216097704</h1>
+  <p>Click the button below to get all books from the server:</p>
+  <button id="fetchBooksBtn">Get all books</button>
   <ul id="booksList"></ul>
 
   <script>
     const list = document.getElementById('booksList');
+    const btn = document.getElementById('fetchBooksBtn');
 
-    // Render each book's title and author as a list item
+    // Render each book's title and price as a list item
     function render(books) {
       list.innerHTML = '';
       if (!Array.isArray(books) || books.length === 0) {
@@ -54,7 +71,7 @@
       }
       for (const book of books) {
         const li = document.createElement('li');
-        li.textContent = `${book.title} by ${book.author}`;
+        li.textContent = `${book.title} ${book.price} AUD`;
         list.appendChild(li);
       }
     }
@@ -73,8 +90,8 @@
       }
     }
 
-    // Load books when the page opens
-    loadBooks();
+    // Load books when the button is clicked
+    btn.addEventListener('click', loadBooks);
   </script>
 </body>
 </html>
