@@ -22,6 +22,13 @@ const booksRoutes = require('./routes/books.routes');
 // Mount the route at /api/books
 app.use('/api/books', booksRoutes);
 
+// 404 and error handlers
+app.use((req, res) => res.status(404).json({ message: 'Not found' }));
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ message: 'Server error' });
+});
+
 app.listen(PORT, () => {
   console.log(`Server is running at http://localhost:${PORT}`);
 });

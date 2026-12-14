@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const mongooseLeanGetters = require('mongoose-lean-getters');
 
 // Book schema and model
 const BookSchema = new mongoose.Schema({
@@ -14,4 +15,5 @@ const BookSchema = new mongoose.Schema({
   toObject: { getters: true, virtuals: false }
 });
 
+BookSchema.plugin(mongooseLeanGetters);
 module.exports = mongoose.model('Book', BookSchema);
