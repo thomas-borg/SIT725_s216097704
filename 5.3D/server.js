@@ -12,6 +12,7 @@ mongoose.connection.on('connected', () => {
 
 // App and middleware
 const app = express();
+app.disable('x-powered-by');
 app.use(express.static(__dirname + '/public'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

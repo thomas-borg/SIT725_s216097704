@@ -51,7 +51,7 @@ const sampleData = [
   }
 ];
 
-(async () => {
+void (async () => {
   try {
     // Ensure id is unique
     await Book.collection.createIndex({ id: 1 }, { unique: true });
