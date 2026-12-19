@@ -14,7 +14,24 @@ async function getBookById(id) {
   return Book.findOne({ id }).select('-__v').lean({ getters: true });
 }
 
+// Create a new book and return it as a plain object
+async function createBook(data) {
+  const book = await Book.create(data);
+  return book.toJSON();
+}
+
+// Update the book with the matching id and return the updated book, or null if none exists
+async function updateBook(id, updates) {
+  return Book.findOneAndUpdate(
+    { id },
+    { $set: updates },
+    { returnDocument: 'after', runValidators: true }
+  ).select('-__v').lean({ getters: true });
+}
+
 module.exports = {
   getAllBooks,
-  getBookById
+  getBookById,
+  createBook,
+  updateBook
 };
