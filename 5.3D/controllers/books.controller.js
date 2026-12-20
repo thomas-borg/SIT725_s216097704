@@ -38,11 +38,11 @@ exports.getBookById = async (req, res, next) => {
 };
 
 // Fields a client is allowed to send
-const ALLOWED_FIELDS = ['id', 'title', 'author', 'year', 'genre', 'summary', 'price'];
+const ALLOWED_FIELDS = new Set(['id', 'title', 'author', 'year', 'genre', 'summary', 'price']);
 
 // Return the names of any fields that are not in the allowed list
 const findUnknownFields = (body) =>
-  Object.keys(body).filter(key => !ALLOWED_FIELDS.includes(key));
+  Object.keys(body).filter(key => !ALLOWED_FIELDS.has(key));
 
 // Send a 400 response listing each validation problem
 const sendValidationError = (res, err) => {

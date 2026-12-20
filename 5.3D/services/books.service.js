@@ -14,9 +14,10 @@ async function getBookById(id) {
   return Book.findOne({ id }).select('-__v').lean({ getters: true });
 }
 
-// Create a new book and return it as a plain object
+// Create a new book from the allowed fields and return it as a plain object
 async function createBook(data) {
-  const book = await Book.create(data);
+  const { id, title, author, year, genre, summary, price } = data;
+  const book = await Book.create({ id, title, author, year, genre, summary, price });
   return book.toJSON();
 }
 
