@@ -2,6 +2,10 @@ const list = document.getElementById('booksList');
 const readerCount = document.getElementById('readerCount');
 const btn = document.getElementById('fetchBooksBtn');
 const details = document.getElementById('bookDetails');
+const notice = document.getElementById('notice');
+
+// Books currently shown in the list, or null until they have been loaded
+let currentBooks = null;
 
 // Render each book's title and price as a list item
 function render(books) {
@@ -21,12 +25,14 @@ function render(books) {
 // Fetch all books from the API
 async function loadBooks() {
   details.hidden = true;
+  currentBooks = null;
   list.textContent = 'Loading...';
   try {
     const res = await fetch('/api/books');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const body = await res.json();
-    render(body.data);
+    currentBooks = body.data;
+    render(currentBooks);
   } catch (err) {
     console.error('Error fetching books:', err);
     list.textContent = 'Error fetching books.';
@@ -78,4 +84,15 @@ const socket = io();
 // Show how many readers are currently online
 socket.on('readerCount', (count) => {
   readerCount.textContent = `Readers online: ${count}`;
+});
+
+// Show a notice for each new book and add it to the list if the list is loaded
+socket.on('bookAdded', (book) => {
+  notice.textContent = `New book added: ${book.title} (${book.price} AUD)`;
+  notice.hidden = false;
+
+  if (currentBooks) {
+    currentBooks.push(book);
+    render(currentBooks);
+  }
 });

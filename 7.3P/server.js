@@ -42,6 +42,9 @@ app.use((err, req, res, next) => {
 const server = http.createServer(app);
 const io = new Server(server);
 
+// Make io available to controllers through req.app
+app.set('io', io);
+
 // Send the number of connected readers to every client
 function broadcastReaderCount() {
   io.emit('readerCount', io.of('/').sockets.size);

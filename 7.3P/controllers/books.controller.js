@@ -73,6 +73,9 @@ exports.createBook = async (req, res, next) => {
 
     const book = await booksService.createBook(body);
 
+    // Tell every connected reader about the new book
+    req.app.get('io').emit('bookAdded', book);
+
     res.status(201).json({
       status: 201,
       data: book,

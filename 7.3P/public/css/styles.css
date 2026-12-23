@@ -19,6 +19,13 @@ h1 {
   font-size: 0.9rem;
 }
 
+#notice {
+  background: #e8f1fa;
+  border-left: 4px solid #1f4e79;
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
 #booksList {
   list-style: none;
   padding: 0;
