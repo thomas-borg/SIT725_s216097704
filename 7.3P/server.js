@@ -42,12 +42,19 @@ app.use((err, req, res, next) => {
 const server = http.createServer(app);
 const io = new Server(server);
 
-// Log each client that connects and disconnects
+// Send the number of connected readers to every client
+function broadcastReaderCount() {
+  io.emit('readerCount', io.of('/').sockets.size);
+}
+
+// Log each client that connects and disconnects, and update the reader count
 io.on('connection', (socket) => {
   console.log(`Reader connected: ${socket.id}`);
+  broadcastReaderCount();
 
   socket.on('disconnect', () => {
     console.log(`Reader disconnected: ${socket.id}`);
+    broadcastReaderCount();
   });
 });
 

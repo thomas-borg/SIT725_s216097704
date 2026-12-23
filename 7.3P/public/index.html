@@ -20,6 +20,11 @@
       padding-bottom: 8px;
     }
 
+    #readerCount {
+      color: #555;
+      font-size: 0.9rem;
+    }
+
     #booksList {
       list-style: none;
       padding: 0;
@@ -67,13 +72,16 @@
 </head>
 <body>
   <h1>Books Catalogue developed by s216097704</h1>
+  <p id="readerCount">Connecting...</p>
   <p>Click the button below to get all books from the server:</p>
   <button id="fetchBooksBtn">Get all books</button>
   <ul id="booksList"></ul>
   <div id="bookDetails" hidden></div>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script>
     const list = document.getElementById('booksList');
+    const readerCount = document.getElementById('readerCount');
     const btn = document.getElementById('fetchBooksBtn');
     const details = document.getElementById('bookDetails');
 
@@ -145,6 +153,14 @@
 
     // Load books when the button is clicked
     btn.addEventListener('click', loadBooks);
+
+    // Connect to the server's socket
+    const socket = io();
+
+    // Show how many readers are currently online
+    socket.on('readerCount', (count) => {
+      readerCount.textContent = `Readers online: ${count}`;
+    });
   </script>
 </body>
 </html>
