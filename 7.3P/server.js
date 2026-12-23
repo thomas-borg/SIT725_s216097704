@@ -1,5 +1,7 @@
+const http = require('http');
 const express = require('express');
 const mongoose = require('mongoose');
+const { Server } = require('socket.io');
 
 const PORT = 3000;
 
@@ -36,6 +38,19 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: 'Server error' });
 });
 
-app.listen(PORT, () => {
+// HTTP server shared by Express and Socket.IO
+const server = http.createServer(app);
+const io = new Server(server);
+
+// Log each client that connects and disconnects
+io.on('connection', (socket) => {
+  console.log(`Reader connected: ${socket.id}`);
+
+  socket.on('disconnect', () => {
+    console.log(`Reader disconnected: ${socket.id}`);
+  });
+});
+
+server.listen(PORT, () => {
   console.log(`Server is running at http://localhost:${PORT}`);
 });
