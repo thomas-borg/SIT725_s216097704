@@ -1,16 +1,37 @@
-# SIT725 Task 6.1C - Testing Your Code
+# SIT725 Task 7.3P - Socket Programming
 
-A Node.js, Express and MongoDB "Books" catalogue structured using the MVC pattern (routes, controllers, services, models), with a vanilla HTML/JS client. Extends 5.3D with an automated test suite built on Mocha and Chai, covering the REST API endpoints and a price calculation function. Book prices are stored in AUD as `Decimal128`.
+A Node.js, Express and MongoDB "Books" catalogue structured using the MVC pattern (routes, controllers, services, models), with a vanilla HTML/JS client. Extends 6.1C with real-time communication using Socket.IO: every open browser tab sees a live count of readers online, and is notified instantly when any client adds a book. Book prices are stored in AUD as `Decimal128`.
 
 ## Prerequisites
 - **Node.js 18+** installed
 - **MongoDB Community Server** running locally on `mongodb://localhost:27017`
 
 ## Setup & Run
-1. From your terminal, navigate to the `6.1C` directory.
-2. Run `npm install` to install dependencies (`express`, `mongoose`, `mongoose-lean-getters`) and dev dependencies (`mocha`, `chai`).
+1. From your terminal, navigate to the `7.3P` directory.
+2. Run `npm install` to install dependencies (`express`, `mongoose`, `mongoose-lean-getters`, `socket.io`) and dev dependencies (`mocha`, `chai`).
 3. Run `npm run seed` to populate `booksDB` with the five sample books.
 4. Run `npm start` (or `node server.js`) to start the server at `http://localhost:3000`.
+
+## Real-time Features
+Express and Socket.IO share one HTTP server on port 3000. The client loads the Socket.IO library from `/socket.io/socket.io.js` and connects when the page opens.
+
+| Event | Sent by | Sent to | When | Data |
+|---|---|---|---|---|
+| `readerCount` | Server | All clients (`io.emit`) | A client connects or disconnects | Number of connected clients |
+| `bookAdded` | Server | All clients (`io.emit`) | `POST /api/books` succeeds (`201`) | The created book |
+
+- **Readers online:** every tab shows the current number of connected readers, updated live in all tabs whenever one opens or closes. The server logs each connection and disconnection with its socket id.
+- **New books:** after a book is saved, the controller broadcasts it to every client. Each tab shows a "New book added" notice, and tabs that have loaded the list add the book to it without refreshing. Rejected requests (`400`, `409`) are never broadcast, because the broadcast only runs after the book has been saved.
+
+### Trying it
+1. Open `http://localhost:3000` in two browser tabs. Both show "Readers online: 2".
+2. Click "Get all books" in one tab only.
+3. Add a book from a terminal:
+   ```bash
+   curl -X POST http://localhost:3000/api/books -H "Content-Type: application/json" -d '{"id":"b6","title":"Mort","author":"Terry Pratchett","year":1987,"genre":"Fantasy","summary":"Death takes on an apprentice, with predictably chaotic results.","price":"24.50"}'
+   ```
+4. Both tabs show the notice, and the tab with the list loaded adds the new book to it.
+5. Run `npm run seed` afterwards to remove the added book.
 
 ## Running the Tests
 1. Make sure MongoDB is running, the database is seeded, and the server is started (the API tests send real requests to it).
@@ -27,15 +48,17 @@ A Node.js, Express and MongoDB "Books" catalogue structured using the MVC patter
 Each file mixes valid, invalid and edge cases. The `POST` tests use Mocha `before()` and `after()` hooks to delete the test book before and after the run, so every run starts from the same state.
 
 ## Project Structure
-- `server.js` - Connects to MongoDB, sets up middleware, serves `public/`, mounts the books routes at `/api/books`, provides the integrity check, and handles 404s, malformed JSON and server errors.
+- `server.js` - Connects to MongoDB, sets up middleware, serves `public/`, mounts the books routes at `/api/books`, provides the integrity check, and handles 404s, malformed JSON and server errors. Creates the HTTP server shared by Express and Socket.IO, broadcasts the reader count, and makes `io` available to controllers via `app.set('io', io)`.
 - `routes/books.routes.js` - Maps each endpoint to its controller function (no logic).
 - `controllers/index.js` - Aggregates all controllers into a single import.
-- `controllers/books.controller.js` - Rejects unknown fields and id changes, calls the service, and converts results and errors into JSON responses with the correct status codes.
+- `controllers/books.controller.js` - Rejects unknown fields and id changes, calls the service, converts results and errors into JSON responses with the correct status codes, and broadcasts `bookAdded` after a successful create.
 - `services/books.service.js` - Reads, creates and updates books in MongoDB; the only layer that accesses data.
 - `models/book.model.js` - Book schema with field-level validation rules (see below).
 - `utils/calculateTotal.js` - Adds up a list of price strings and returns the total as a 2-decimal string, working in whole cents to avoid floating-point errors.
 - `scripts/seed.js` - Clears the `books` collection and inserts the five sample books.
-- `public/index.html` - Client page: "Get all books" lists each title and price; clicking a book fetches and shows its full details.
+- `public/index.html` - Page structure: readers online, new book notice, "Get all books" button, book list and details.
+- `public/css/styles.css` - Page styling.
+- `public/js/scripts.js` - Fetches and renders books, connects to the server's socket, and handles the `readerCount` and `bookAdded` events.
 - `test/` - Mocha and Chai test files (see Tests above).
 
 ## API Endpoints
